@@ -16,13 +16,13 @@
 
 ## Resumo
 
-Este trabalho apresenta o Monitor Cívico Local, uma solução de automação cidadã desenvolvida com a plataforma n8n, o Telegram, o modelo de linguagem local Ollama/Llama e APIs públicas. O sistema permite que moradores registrem problemas urbanos por meio de uma conversa guiada, informando categoria, endereço e descrição. O fluxo classifica a urgência, gera resumo e próximo passo, geocodifica o endereço e consulta informações complementares de clima e qualidade do ar. Ao final, o cidadão recebe um protocolo e pode consultar chamados abertos. Em um fluxo complementar, o sistema monitora publicações do Diário Oficial, filtra informações de interesse territorial e envia resumos acessíveis. A proposta demonstra como low-code, dados públicos e inteligência artificial local podem ser combinados em uma aplicação com rastreabilidade, tolerância a falhas e foco em utilidade social.
+Este trabalho apresenta o Monitor Cívico Local, uma solução de automação cidadã desenvolvida com a plataforma n8n, o Telegram, o modelo de linguagem local Ollama/Llama e APIs públicas. O sistema permite que moradores registrem problemas urbanos por meio de uma conversa guiada, informando categoria, endereço e descrição. O fluxo classifica a urgência, gera resumo e próximo passo, geocodifica o endereço e consulta informações complementares de clima e qualidade do ar. Ao final, o cidadão recebe um protocolo e pode consultar chamados abertos. A proposta demonstra como low-code, dados públicos e inteligência artificial local podem ser combinados em uma aplicação com rastreabilidade, tolerância a falhas e foco em utilidade social.
 
 **Palavras-chave:** participação cidadã; n8n; Telegram; APIs públicas; inteligência artificial local; automação low-code.
 
 ## 1 Introdução
 
-Informações públicas podem estar disponíveis na internet e, ainda assim, permanecer pouco acessíveis para a população. Diários oficiais, serviços de mapas e dados ambientais são fontes relevantes, mas exigem consulta, interpretação e organização. Ao mesmo tempo, problemas urbanos cotidianos dependem de registros com localização e descrição suficientemente claras para permitir encaminhamento.
+Informações públicas podem estar disponíveis na internet e, ainda assim, permanecer pouco acessíveis para a população. Serviços de mapas e dados ambientais são fontes relevantes, mas exigem consulta, interpretação e organização. Ao mesmo tempo, problemas urbanos cotidianos dependem de registros com localização e descrição suficientemente claras para permitir encaminhamento.
 
 O Monitor Cívico Local foi desenvolvido para aproximar essas duas necessidades. De um lado, oferece ao morador uma conversa simples pelo Telegram. De outro, coordena APIs públicas, inteligência artificial local, persistência e mensagens por meio do n8n.
 
@@ -47,7 +47,6 @@ Desenvolver um protótipo de monitoramento cívico que receba relatos pelo Teleg
 - gerar protocolo rastreável;
 - listar chamados abertos;
 - tratar falhas externas sem descartar o chamado;
-- monitorar publicações do Diário Oficial e produzir alertas resumidos.
 
 ## 4 Justificativa
 
@@ -61,7 +60,7 @@ Plataformas low-code representam processos por nós conectados. No projeto, o n8
 
 ### 5.2 APIs públicas
 
-APIs permitem que a aplicação consuma dados de outras fontes. O projeto utiliza Telegram, Querido Diário, Nominatim e Open-Meteo. A arquitetura diferencia o dado principal do enriquecimento: se clima ou qualidade do ar falhar, o registro do chamado permanece válido.
+APIs permitem que a aplicação consuma dados de outras fontes. O projeto utiliza Telegram, Nominatim e Open-Meteo. A arquitetura diferencia o dado principal do enriquecimento: se clima ou qualidade do ar falhar, o registro do chamado permanece válido.
 
 ### 5.3 Inteligência artificial local
 
@@ -69,7 +68,7 @@ O Ollama executa o modelo `llama3.2:3b` localmente. O prompt exige resposta JSON
 
 ## 6 Metodologia
 
-O desenvolvimento foi organizado em etapas: definição do problema; modelagem da conversa; construção do workflow n8n; integração do Ollama; integração de mapa, clima e qualidade do ar; criação do protocolo; monitoramento do Diário Oficial; testes de duplicidade, falha de API e persistência; documentação e preparação da demonstração.
+O desenvolvimento foi organizado em etapas: definição do problema; modelagem da conversa; construção do workflow n8n; integração do Ollama; integração de mapa, clima e qualidade do ar; criação do protocolo; testes de duplicidade, falha de API e persistência; documentação e preparação da demonstração.
 
 ## 7 Desenvolvimento da solução
 
@@ -89,10 +88,6 @@ O endereço informado passa pelo Nominatim. Quando há coordenadas, o workflow m
 
 Após o enriquecimento, o n8n gera um protocolo no formato `MC-XXXXXXXX`, armazena o registro no estado persistente do workflow e envia a resposta ao Telegram. O botão `Chamados abertos` recupera os registros com status `aberto`.
 
-### 7.5 Diário Oficial
-
-O segundo workflow executa em horário programado, consulta o Querido Diário, filtra termos territoriais, organiza o contexto e solicita um resumo ao Llama. Quando não existem resultados, o sistema envia uma resposta transparente, sem produzir fatos não encontrados.
-
 ## 8 Arquitetura
 
 ```text
@@ -100,15 +95,13 @@ Telegram → n8n → Ollama
                  ├→ Nominatim/OpenStreetMap
                  ├→ Open-Meteo
                  └→ armazenamento persistente do n8n
-
-Schedule → Querido Diário → filtro → Ollama → Telegram
 ```
 
 Para impedir duplicidade, o Telegram é consultado com long polling, offset persistido e histórico de `update_id`. Confirmações repetidas e geração repetida do mesmo protocolo são ignoradas em uma janela de proteção.
 
 ## 9 Resultados
 
-O protótipo permite abrir o menu do bot, conduzir o registro por botões, confirmar ou cancelar um relato, classificar urgência, consultar mapa, clima e qualidade do ar, gerar protocolo, listar chamados abertos, monitorar o Diário Oficial e visualizar execuções no n8n.
+O protótipo permite abrir o menu do bot, conduzir o registro por botões, confirmar ou cancelar um relato, classificar urgência, consultar mapa, clima e qualidade do ar, gerar protocolo, listar chamados abertos e visualizar execuções no n8n.
 
 As validações locais confirmaram que o container n8n permanece saudável, que o endpoint de saúde responde HTTP 200, que a API do Telegram aceita consultas e que os nós JavaScript do workflow corrigido não apresentam erro de sintaxe. Também foi simulada a proteção contra confirmação duplicada: a primeira confirmação processa e a segunda não gera item adicional.
 
@@ -129,8 +122,6 @@ N8N. **Documentação da plataforma n8n**. Documentação oficial. Acesso em: 2 
 OLLAMA. **Ollama: executar modelos de linguagem localmente**. Documentação oficial. Acesso em: 2 dez. 2026.
 
 TELEGRAM. **Telegram Bot API**. Documentação oficial. Acesso em: 2 dez. 2026.
-
-QUERIDO DIÁRIO. **API de dados públicos de diários oficiais**. Documentação do projeto. Acesso em: 2 dez. 2026.
 
 OPEN-METEO. **Weather and Air Quality APIs**. Documentação oficial. Acesso em: 2 dez. 2026.
 

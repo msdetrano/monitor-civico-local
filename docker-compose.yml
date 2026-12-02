@@ -33,7 +33,6 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - monitor_civico_n8n_data:/home/node/.n8n
-      - ./workflow_monitor_civico.json:/files/workflow_monitor_civico.json:ro
       - ./workflow_mapa_necessidades.json:/files/workflow_mapa_necessidades.json:ro
       - ./monitor-civico-conversacional.json:/files/monitor-civico-conversacional.json:ro
     healthcheck:

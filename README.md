@@ -2,10 +2,9 @@
 
 O **Monitor Cívico Local** é uma solução acadêmica de participação cidadã que usa **n8n**, **Telegram**, **Ollama/Llama** e APIs públicas para transformar problemas cotidianos do bairro em chamados organizados, enriquecidos e fáceis de acompanhar.
 
-O projeto possui dois fluxos complementares:
+O projeto possui um fluxo principal:
 
 1. **Assistente conversacional do Telegram**: recebe relatos, orienta o morador por botões, classifica categoria e urgência, localiza o endereço, consulta clima e qualidade do ar, gera protocolo e lista chamados abertos.
-2. **Monitor do Diário Oficial**: consulta publicações públicas, filtra Jaçanã/Tremembé, resume o conteúdo com Llama local e envia um alerta compreensível pelo Telegram.
 
 ## Por que este projeto importa
 
@@ -18,7 +17,6 @@ O sistema foi pensado para:
 - classificar urgência em `baixa`, `media`, `alta` ou `crise`;
 - enriquecer o chamado com dados de mapa, clima e qualidade do ar;
 - acompanhar chamados abertos;
-- monitorar publicações do Diário Oficial;
 - manter a IA local, reduzindo dependência de serviços pagos;
 - informar claramente quando uma fonte externa não responde, sem inventar dados.
 
@@ -59,16 +57,6 @@ Protocolo + resposta no Telegram + opção “Chamados abertos”
 - deduplicação de confirmações e protocolos;
 - polling Telegram em long polling para impedir leituras simultâneas da mesma atualização.
 
-### Monitor do Diário Oficial
-
-- execução programada às 08:30;
-- consulta ao Querido Diário;
-- filtro territorial e por termos de interesse;
-- limpeza e organização do conteúdo;
-- resumo com Llama local;
-- mensagem amigável quando nenhuma publicação é encontrada;
-- métricas de fontes, contexto, modelo e horário da consulta.
-
 ## Tecnologias
 
 | Tecnologia | Função |
@@ -76,7 +64,6 @@ Protocolo + resposta no Telegram + opção “Chamados abertos”
 | n8n | Orquestração, decisões, chamadas HTTP e automações |
 | Telegram Bot API | Interface conversacional e entrega das respostas |
 | Ollama + `llama3.2:3b` | Classificação e resumo local |
-| Querido Diário | Fonte pública do Diário Oficial |
 | Nominatim/OpenStreetMap | Geocodificação e mapa |
 | Open-Meteo | Clima e qualidade do ar |
 | Docker Compose | Execução reprodutível do n8n |
@@ -88,7 +75,6 @@ Protocolo + resposta no Telegram + opção “Chamados abertos”
 ```text
 .
 ├── monitor-civico-conversacional.json  # workflow principal do Telegram
-├── workflow_monitor_civico.json        # workflow do Diário Oficial
 ├── workflow_mapa_necessidades.json     # fluxo complementar/protótipo
 ├── dashboard/                          # painel demonstrativo
 ├── database/schema.sql                 # modelo relacional opcional
@@ -151,7 +137,7 @@ Protocolo + resposta no Telegram + opção “Chamados abertos”
 
 6. Acesse `http://localhost:5678`.
 
-7. Importe `monitor-civico-conversacional.json` para o workflow do Telegram. Para o monitoramento do Diário Oficial, importe também `workflow_monitor_civico.json`.
+7. Importe `monitor-civico-conversacional.json` para o workflow do Telegram.
 
 8. Ative o workflow do Telegram e envie `/start` ao bot.
 
@@ -196,7 +182,6 @@ Para uma integração de produção, substitua os dados demonstrativos por um en
 
 ## APIs públicas utilizadas
 
-- Querido Diário: publicações oficiais;
 - Nominatim: conversão de endereço em latitude/longitude;
 - OpenStreetMap: visualização do ponto no mapa;
 - Open-Meteo Forecast: clima atual;

@@ -8,7 +8,6 @@
 | Nominatim/OpenStreetMap | Geocodificar o endereço informado | Não exige chave para uso moderado |
 | Open-Meteo Forecast | Temperatura, chuva, sensação, umidade e vento | Não exige chave |
 | Open-Meteo Air Quality | PM2.5, PM10, ozônio, NO₂ e AQI europeu | Não exige chave |
-| Querido Diário | Publicações oficiais | Consulta pública |
 | Ollama | Classificação e resumo local | Serviço local |
 
 ## Ordem de enriquecimento do chamado

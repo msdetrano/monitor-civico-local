@@ -14,7 +14,6 @@ for ($i = 0; $i -lt 30; $i++) {
 
 Write-Host 'Workflows disponíveis para importação:' -ForegroundColor Cyan
 Write-Host '  /files/monitor-civico-conversacional.json (principal)' -ForegroundColor Green
-Write-Host '  /files/workflow_monitor_civico.json (Diário Oficial)' -ForegroundColor Green
 Write-Host 'A importação é feita pela interface do n8n para evitar criar cópias duplicadas a cada execução do script.' -ForegroundColor Yellow
 
 Write-Host 'Testando Ollama no host...' -ForegroundColor Cyan

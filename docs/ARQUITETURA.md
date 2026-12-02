@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O projeto é composto por dois workflows n8n. O primeiro é conversacional e recebe interações do Telegram. O segundo monitora o Diário Oficial e distribui alertas.
+O projeto é composto por um workflow n8n principal, conversacional, que recebe interações do Telegram e enriquece os chamados com APIs públicas.
 
 ## Workflow conversacional
 
@@ -33,20 +33,6 @@ Além disso, o fluxo mantém:
 - `processed_update_ids`: histórico curto de atualizações já lidas;
 - `confirmacoes`: chave de deduplicação da confirmação;
 - `relatos_processados`: proteção contra geração de dois protocolos para o mesmo relato em uma janela de 10 minutos.
-
-## Workflow do Diário Oficial
-
-```text
-Schedule 08:30
-  → Querido Diário
-  → filtro territorial/termos
-  → limpar e organizar publicações
-  → Ollama/Llama local
-  → formatar métricas
-  → Telegram
-```
-
-Quando não há publicações relevantes, o fluxo envia uma mensagem informativa e não inventa acontecimentos.
 
 ## Persistência
 

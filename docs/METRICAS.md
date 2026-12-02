@@ -1,16 +1,5 @@
 # Métricas e monitoramento
 
-## Métricas do Diário Oficial
-
-| Campo | Significado |
-|---|---|
-| `total_publicacoes` | Quantidade de publicações recuperadas |
-| `fontes_consultadas` | Quantidade de fontes/documentos processados |
-| `caracteres_contexto` | Volume de texto enviado ao modelo |
-| `processamento` | Tecnologia usada, como `Ollama local` |
-| `status_ia` | Sucesso, vazio ou fallback do resumo |
-| `consultado_em` | Horário da consulta |
-
 ## Dados do chamado
 
 Cada registro conversacional contém protocolo, `chat_id`, categoria, urgência, endereço, descrição, resumo, ação sugerida, latitude, longitude, URL do mapa, temperatura, chuva, qualidade do ar, status `aberto` e horário de criação.
@@ -32,5 +21,4 @@ Cada registro conversacional contém protocolo, `chat_id`, categoria, urgência,
 - o endereço informado aparece na resposta;
 - falha de API auxiliar não apaga o relato;
 - `Chamados abertos` lista registros persistidos;
-- o monitor diário envia uma resposta mesmo quando não encontra publicações;
 - o n8n exibe as execuções para auditoria.
