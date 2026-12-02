@@ -1,27 +1,57 @@
-# Roteiro rápido para vídeo pitch
+# Roteiro objetivo para vídeo pitch
 
-## Duração: 2 a 3 minutos
+## Duração sugerida: 2 minutos e 30 segundos
 
-### Abertura — 20 segundos
+### 0:00–0:15 — Gancho
 
-“Moradores muitas vezes não conseguem acompanhar decisões públicas porque o Diário Oficial apresenta informações extensas e em linguagem jurídica. O Monitor Cívico Local transforma essas publicações em alertas simples.”
+“Um buraco, uma lâmpada apagada ou uma árvore caída parecem problemas simples, mas muitas vezes não existe um canal organizado para registrar, localizar e acompanhar essas ocorrências. O Monitor Cívico Local transforma uma mensagem de Telegram em um chamado estruturado.”
 
-### Problema — 20 segundos
+**Tela:** nome do projeto e a frase “Do relato do morador ao protocolo cidadão”.
 
-“O desafio é consultar a fonte diariamente, filtrar o que interessa ao bairro, interpretar o conteúdo e comunicar rapidamente a comunidade.”
+### 0:15–0:35 — Problema e proposta
 
-### Demonstração — 60 segundos
+“O cidadão precisa de uma interface simples. A prefeitura e a comunidade precisam de informação organizada. Nossa proposta usa n8n para orquestrar APIs públicas e Ollama para interpretar o relato localmente, mantendo transparência quando alguma fonte não possui dados.”
 
-Mostrar no n8n: agendamento às 08:30, consulta ao Querido Diário, filtro, limpeza, Llama local, métricas e envio ao Telegram. Executar `TESTE MANUAL - Simular publicação` e mostrar a mensagem recebida.
+**Tela:** Telegram → n8n → APIs → protocolo.
 
-### Métricas — 30 segundos
+### 0:35–1:20 — Demonstração ao vivo
 
-“O sistema acompanha publicações encontradas, fontes processadas, tamanho do contexto, status da IA, horário da consulta e sucesso do envio. Assim conseguimos medir disponibilidade, volume, qualidade e confiabilidade.”
+1. Abrir o bot e enviar `/start`.
+2. Clicar em `Relatar problema`.
+3. Escolher `Árvore` ou `Iluminação`.
+4. Informar: `Rua Hélio, 39 - Vila Nova Galvão`.
+5. Descrever: `Árvore próxima à fiação, com risco de queda`.
+6. Mostrar a tela de confirmação.
+7. Clicar em `Confirmar`.
 
-### Diferencial — 25 segundos
+Narrar: “O n8n envia o texto ao Ollama, que classifica a urgência, cria um resumo e sugere o próximo passo. Em seguida, o endereço passa pelo Nominatim. Com as coordenadas, consultamos clima e qualidade do ar no Open-Meteo. Se uma API auxiliar falhar, o relato continua válido e a mensagem informa a limitação.”
 
-“O diferencial é combinar dados públicos, automação low code e IA local. O projeto não depende de créditos externos e não inventa dados quando não encontra publicações.”
+### 1:20–1:45 — Resultado
 
-### Encerramento — 15 segundos
+Mostrar no Telegram protocolo, categoria, urgência, endereço, resumo, próximo passo, informações ambientais e link do mapa.
 
-“O Monitor Cívico Local transforma dados públicos difíceis de acompanhar em informação acessível, automatizada e útil para a comunidade.”
+“O resultado não é apenas uma mensagem: é um registro rastreável, com protocolo e contexto para acompanhamento.”
+
+### 1:45–2:00 — Chamados abertos
+
+Enviar `/start` e clicar em `Chamados abertos`.
+
+“O morador também consegue consultar os chamados registrados, sem sair do Telegram.”
+
+### 2:00–2:20 — n8n e monitoramento
+
+Mostrar no canvas: long polling, controle de estado, Ollama, mapa, clima, qualidade do ar, protocolo e Telegram.
+
+“O n8n oferece visibilidade de cada etapa, tempo de execução e falhas. Isso permite demonstrar automação low-code com observabilidade.”
+
+### 2:20–2:30 — Diferencial e encerramento
+
+“O diferencial é combinar participação cidadã, dados públicos, APIs externas, IA local e monitoramento em uma solução acessível. O Monitor Cívico Local não inventa informações: quando não encontra dados, informa a ausência e preserva a rastreabilidade.”
+
+## Plano B para a apresentação
+
+Se uma API externa estiver indisponível, mostrar a mensagem de fallback, abrir `Chamados abertos` para provar a persistência e usar o painel demonstrativo em `dashboard/index.html`.
+
+## Mensagem final para os professores
+
+“Este projeto demonstra que low-code não significa baixa complexidade: o n8n coordena estado, APIs, IA local, persistência, tratamento de falhas e comunicação com o cidadão em um fluxo auditável.”

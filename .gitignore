@@ -3,3 +3,4 @@
 .n8n/
 node_modules/
 Thumbs.db
+database/*.sqlite

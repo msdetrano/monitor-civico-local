@@ -12,8 +12,10 @@ for ($i = 0; $i -lt 30; $i++) {
   } catch { Start-Sleep -Seconds 2 }
 }
 
-Write-Host 'Importando workflow...' -ForegroundColor Cyan
-docker compose exec n8n n8n import:workflow --input=/files/workflow_monitor_civico.json
+Write-Host 'Workflows disponíveis para importação:' -ForegroundColor Cyan
+Write-Host '  /files/monitor-civico-conversacional.json (principal)' -ForegroundColor Green
+Write-Host '  /files/workflow_monitor_civico.json (Diário Oficial)' -ForegroundColor Green
+Write-Host 'A importação é feita pela interface do n8n para evitar criar cópias duplicadas a cada execução do script.' -ForegroundColor Yellow
 
 Write-Host 'Testando Ollama no host...' -ForegroundColor Cyan
 try {

@@ -1,0 +1,106 @@
+{
+  "name": "Monitor Cívico Local - Mapa de Necessidades",
+  "nodes": [
+    {
+      "parameters": {"updates": ["message"]},
+      "id": "telegram-trigger-necessidades",
+      "name": "Receber relato pelo Telegram",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const msg = $json.message || {};\nconst texto = String(msg.text || '').trim();\nconst chatId = msg.chat?.id;\nif (!texto || !chatId) return [];\nreturn [{ json: { chat_id: chatId, relato: texto, recebido_em: new Date().toISOString(), bairro_referencia: 'Jaçanã e Tremembé - São Paulo/SP' } }];"
+      },
+      "id": "prepare-report",
+      "name": "Preparar relato",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: 'llama3.2:3b', stream: false, format: 'json', options: { temperature: 0.1 }, prompt: 'Classifique o relato abaixo. Responda SOMENTE com JSON válido, sem markdown, usando exatamente as chaves categoria, urgencia, endereco, sentimento, resumo e acao_sugerida. categoria deve ser uma destas: buraco_na_rua, iluminacao, lixo, sinalizacao, arvore, transporte, outro. urgencia deve ser baixa, media ou alta. Se o endereço não estiver no texto, use Não informado. Não invente dados. Relato: ' + $json.relato } }}",
+        "options": {"timeout": 120000}
+      },
+      "id": "ollama-classify-report",
+      "name": "Classificar com Ollama local",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const origem = $('Preparar relato').first().json;\nconst bruto = String($json.response || $json.body?.response || '{}').trim();\nlet dados;\ntry { dados = JSON.parse(bruto); } catch { dados = { categoria: 'outro', urgencia: 'media', endereco: 'Não informado', sentimento: 'neutro', resumo: origem.relato, acao_sugerida: 'Encaminhar para avaliação da subprefeitura.' }; }\nreturn [{ json: { ...origem, ...dados, status: 'classificado' } }];"
+      },
+      "id": "normalize-report",
+      "name": "Validar e organizar ocorrência",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [780, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://nominatim.openstreetmap.org/search",
+        "sendQuery": true,
+        "queryParameters": {"parameters": [
+          {"name": "format", "value": "jsonv2"},
+          {"name": "limit", "value": "1"},
+          {"name": "q", "value": "={{ ($json.endereco === 'Não informado' ? $json.bairro_referencia : $json.endereco + ', São Paulo, SP') }}"}
+        ]},
+        "sendHeaders": true,
+        "headerParameters": {"parameters": [{"name": "User-Agent", "value": "Monitor-Civico-Local/1.0 projeto-academico"}]},
+        "options": {"timeout": 15000}
+      },
+      "id": "geocode-report",
+      "name": "Localizar no mapa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const origem = $('Validar e organizar ocorrência').first().json;\nconst local = Array.isArray($json) ? $json[0] : null;\nconst mapa = local ? `https://www.openstreetmap.org/?mlat=${local.lat}&mlon=${local.lon}#map=18/${local.lat}/${local.lon}` : 'Localização não encontrada';\nconst icones = { buraco_na_rua: '🕳️', iluminacao: '💡', lixo: '🗑️', sinalizacao: '🚧', arvore: '🌳', transporte: '🚌', outro: '📍' };\nconst mensagem = `✅ *Relato registrado*\\n\\n${icones[origem.categoria] || '📍'} *Categoria:* ${origem.categoria.replaceAll('_', ' ')}\\n🚦 *Urgência:* ${origem.urgencia}\\n📍 *Local:* ${origem.endereco}\\n📝 *Resumo:* ${origem.resumo}\\n💡 *Próximo passo:* ${origem.acao_sugerida}\\n\\n🗺️ ${mapa}\\n\\nProtocolo local: ${origem.recebido_em}`;\nreturn [{ json: { ...origem, latitude: local?.lat || null, longitude: local?.lon || null, mapa_url: mapa, mensagem } }];"
+      },
+      "id": "format-report",
+      "name": "Gerar confirmação e dados do mapa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1300, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.telegram.org/bot' + $env.TELEGRAM_BOT_TOKEN + '/sendMessage' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $json.chat_id, text: $json.mensagem, parse_mode: 'Markdown', disable_web_page_preview: true } }}",
+        "options": {"timeout": 30000}
+      },
+      "id": "telegram-confirm-report",
+      "name": "Confirmar recebimento no Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 300]
+    }
+  ],
+  "connections": {
+    "Receber relato pelo Telegram": {"main": [[{"node": "Preparar relato", "type": "main", "index": 0}]]},
+    "Preparar relato": {"main": [[{"node": "Classificar com Ollama local", "type": "main", "index": 0}]]},
+    "Classificar com Ollama local": {"main": [[{"node": "Validar e organizar ocorrência", "type": "main", "index": 0}]]},
+    "Validar e organizar ocorrência": {"main": [[{"node": "Localizar no mapa", "type": "main", "index": 0}]]},
+    "Localizar no mapa": {"main": [[{"node": "Gerar confirmação e dados do mapa", "type": "main", "index": 0}]]},
+    "Gerar confirmação e dados do mapa": {"main": [[{"node": "Confirmar recebimento no Telegram", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"},
+  "versionId": "mapa-necessidades-v1",
+  "meta": {"templateCredsSetupCompleted": false},
+  "tags": []
+}

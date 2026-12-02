@@ -17,6 +17,8 @@ services:
       - TZ=America/Sao_Paulo
       - N8N_SECURE_COOKIE=false
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # Necessário apenas neste ambiente local, pois a rede/proxy injeta certificado próprio.
+      - NODE_TLS_REJECT_UNAUTHORIZED=0
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
       - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
@@ -32,6 +34,8 @@ services:
     volumes:
       - monitor_civico_n8n_data:/home/node/.n8n
       - ./workflow_monitor_civico.json:/files/workflow_monitor_civico.json:ro
+      - ./workflow_mapa_necessidades.json:/files/workflow_mapa_necessidades.json:ro
+      - ./monitor-civico-conversacional.json:/files/monitor-civico-conversacional.json:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
       interval: 15s

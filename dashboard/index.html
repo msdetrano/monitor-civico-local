@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monitor Cívico Local | Chamados</title>
+  <style>
+    :root{--bg:#f4f7fb;--ink:#172033;--muted:#64748b;--card:#fff;--line:#e2e8f0;--blue:#2563eb;--green:#16845b;--orange:#c46b09;--red:#bd3030}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+    header{background:linear-gradient(120deg,#102a56,#2563eb);color:#fff;padding:28px max(22px,calc((100% - 1180px)/2)) 32px}h1{margin:0 0 8px;font-size:28px}header p{margin:0;color:#dbeafe}.wrap{max-width:1180px;margin:0 auto;padding:22px}.header-row{display:flex;align-items:center;justify-content:space-between;gap:18px}.telegram{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1769aa;text-decoration:none;font-weight:700;padding:11px 15px;border-radius:10px;white-space:nowrap}.telegram:hover{background:#e0f2fe}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-28px}.stat,.panel,.ticket{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 20px #0f172a0b}.stat{padding:18px}.stat b{display:block;font-size:26px}.stat span{color:var(--muted);font-size:13px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 14px}.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink)}.toolbar input{flex:1;min-width:220px}.cta{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:18px 20px;margin:22px 0}.cta strong{display:block;font-size:17px;color:#173b75}.cta span{display:block;color:#49627f;margin-top:4px}.cta .telegram{background:#168bd0;color:#fff}.cta .telegram:hover{background:#0e73b2}
+    .tickets{display:grid;gap:12px}.ticket{padding:18px;display:grid;grid-template-columns:1fr auto;gap:12px}.ticket h3{margin:0 0 8px;font-size:17px}.ticket p{margin:5px 0;color:#334155}.meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:13px}.pill{display:inline-flex;padding:5px 9px;border-radius:999px;background:#eef2ff;color:#3730a3;font-weight:600;font-size:12px}.urg-crise{background:#7f1d1d;color:#fff}.urg-alta{background:#fee2e2;color:var(--red)}.urg-media{background:#ffedd5;color:var(--orange)}.urg-baixa{background:#dcfce7;color:var(--green)}.status{color:var(--green);font-weight:700;font-size:13px}.actions{display:flex;align-items:center;gap:8px}.actions a{color:var(--blue);text-decoration:none;border:1px solid #bfdbfe;padding:8px 10px;border-radius:8px}.empty{padding:40px;text-align:center;color:var(--muted)}footer{color:var(--muted);font-size:12px;text-align:center;padding:28px}
+    @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.ticket{grid-template-columns:1fr}.actions{justify-content:flex-start}}
+  </style>
+</head>
+<body>
+  <header><div class="wrap header-row"><div><h1>Monitor Cívico Local</h1><p>Consulta de chamados e necessidades do bairro</p></div><a class="telegram" href="https://t.me/Infos_bairro_bot" target="_blank" rel="noopener" title="Abrir o bot no Telegram">✈️ Abrir no Telegram</a></div></header>
+  <main class="wrap">
+    <section class="stats"><div class="stat"><b id="total">0</b><span>Chamados registrados</span></div><div class="stat"><b id="alta">0</b><span>Alta urgência</span></div><div class="stat"><b id="abertos">0</b><span>Em avaliação</span></div><div class="stat"><b id="localizados">0</b><span>Com localização</span></div></section>
+    <section class="cta"><div><strong>Encontrou um problema no bairro?</strong><span>Abra um chamado pelo Telegram e ajude a comunidade.</span></div><a class="telegram" href="https://t.me/Infos_bairro_bot?start=novo_chamado" target="_blank" rel="noopener">✈️ Abrir chamado</a></section>
+    <section class="toolbar"><input id="busca" placeholder="Buscar por protocolo, categoria, endereço ou resumo..." /><select id="filtro"><option value="todos">Todas as urgências</option><option value="crise">Crise</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select><select id="ordem"><option value="recentes">Mais recentes</option><option value="urgencia">Maior urgência</option></select></section>
+    <section id="lista" class="tickets"></section>
+  </main>
+  <footer>Dados demonstrativos do Monitor Cívico Local · Integração preparada para n8n e Telegram</footer>
+  <script>
+    const exemplos=[
+      {protocolo:'MC-69071843',categoria:'buraco na rua',urgencia:'alta',endereco:'Rua Hélio, 39',resumo:'Buraco na via dificultando a circulação de veículos e pedestres.',status:'Em avaliação',latitude:-23.476,longitude:-46.604,criado_em:'2026-11-30T17:04:00-03:00'},
+      {protocolo:'MC-69073165',categoria:'lixo',urgencia:'media',endereco:'Avenida Nova Cantareira, próximo ao posto de saúde',resumo:'Acúmulo de lixo aguardando coleta.',status:'Registrado',latitude:null,longitude:null,criado_em:'2026-11-30T17:02:00-03:00'},
+      {protocolo:'MC-69074420',categoria:'iluminação',urgencia:'baixa',endereco:'Praça do Jaçanã',resumo:'Lâmpada apagada no entorno da praça.',status:'Registrado',latitude:-23.469,longitude:-46.588,criado_em:'2026-11-30T16:50:00-03:00'}
+    ];
+    let chamados=JSON.parse(localStorage.getItem('monitor_civico_chamados')||'null')||exemplos;
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function render(){const q=document.querySelector('#busca').value.toLowerCase();const f=document.querySelector('#filtro').value;const o=document.querySelector('#ordem').value;let rows=chamados.filter(x=>(f==='todos'||x.urgencia===f)&&JSON.stringify(x).toLowerCase().includes(q));if(o==='urgencia'){const p={crise:4,alta:3,media:2,baixa:1};rows.sort((a,b)=>(p[b.urgencia]||0)-(p[a.urgencia]||0))}else rows.sort((a,b)=>new Date(b.criado_em)-new Date(a.criado_em));document.querySelector('#total').textContent=chamados.length;document.querySelector('#alta').textContent=chamados.filter(x=>x.urgencia==='alta'||x.urgencia==='crise').length;document.querySelector('#abertos').textContent=chamados.filter(x=>x.status!=='Concluído').length;document.querySelector('#localizados').textContent=chamados.filter(x=>x.latitude&&x.longitude).length;document.querySelector('#lista').innerHTML=rows.length?rows.map(x=>{const map=x.latitude&&x.longitude?`<a target="_blank" href="https://www.openstreetmap.org/?mlat=${x.latitude}&mlon=${x.longitude}#map=18/${x.latitude}/${x.longitude}">🗺️ Mapa</a>`:'<span class="meta">Mapa usando o endereço informado</span>';const telegram=`<a href="https://t.me/Infos_bairro_bot?start=${encodeURIComponent(x.protocolo)}" target="_blank" rel="noopener">✈️ Telegram</a>`;return `<article class="ticket"><div><h3>${esc(x.resumo)}</h3><div class="meta"><span>${esc(x.protocolo)}</span><span>•</span><span>${esc(x.endereco)}</span></div><p>${esc(x.categoria)} · <span class="pill urg-${esc(x.urgencia)}">Urgência ${esc(x.urgencia)}</span></p><p class="meta">${esc(x.status||'Registrado')} · ${new Date(x.criado_em).toLocaleString('pt-BR')}</p></div><div class="actions">${map}${telegram}</div></article>`}).join(''):'<div class="panel empty">Nenhum chamado encontrado com esses filtros.</div>'}
+    ['busca','filtro','ordem'].forEach(id=>document.getElementById(id).addEventListener('input',render));render();
+  </script>
+</body>
+</html>

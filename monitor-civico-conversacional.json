@@ -1,0 +1,516 @@
+{
+  "name": "Monitor Civico Local - Assistente Conversacional Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 25
+            }
+          ]
+        }
+      },
+      "id": "d4456dc9-596a-48a1-a715-65f8a3698cbd",
+      "name": "Receber mensagem ou botão",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.telegram.org/bot' + $env.TELEGRAM_BOT_TOKEN + '/deleteWebhook?drop_pending_updates=false' }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "4c79d75c-5153-4e63-b4e0-b79f3405db58",
+      "name": "Preparar Telegram para polling",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -144,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.telegram.org/bot' + $env.TELEGRAM_BOT_TOKEN + '/getUpdates' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "15"
+            },
+            {
+              "name": "allowed_updates",
+              "value": "[\"message\",\"callback_query\"]"
+            },
+            {
+              "name": "offset",
+              "value": "={{ $getWorkflowStaticData('global').telegram_offset || 0 }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "3ea6621a-fa31-4e99-8a6b-a0c64f289ae1",
+      "name": "Consultar novas mensagens Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        192,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const updates = Array.isArray($json.result) ? $json.result : [];\nconst store = $getWorkflowStaticData('global');\nconst oldOffset = Number(store.telegram_offset || 0);\nconst oldIds = Array.isArray(store.processed_update_ids) ? store.processed_update_ids.map(Number).filter(Number.isFinite) : [];\nconst seen = new Set(oldIds);\nconst fresh = updates.filter(update => {\n  const id = Number(update.update_id);\n  if (!Number.isFinite(id) || seen.has(id)) return false;\n  seen.add(id);\n  return true;\n});\nconst ids = updates.map(update => Number(update.update_id)).filter(Number.isFinite);\nif (ids.length) {\n  const nextOffset = Math.max(...ids) + 1;\n  store.telegram_offset = Math.max(oldOffset, nextOffset);\n}\nstore.processed_update_ids = Array.from(seen).slice(-500);\nreturn [{ json: { telegram_offset: Number(store.telegram_offset || oldOffset || 0), count: fresh.length, updates: fresh } }];"
+      },
+      "id": "e72f7492-b1e8-4613-b715-f50bc5eefde7",
+      "name": "Guardar atualizações recebidas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.telegram.org/bot' + $env.TELEGRAM_BOT_TOKEN + '/getUpdates' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "offset",
+              "value": "={{ $json.telegram_offset }}"
+            },
+            {
+              "name": "timeout",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "1b8ddb60-34d6-425a-9bed-c545d4bd2286",
+      "name": "Confirmar leitura no Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const origem = $('Guardar atualizações recebidas').first().json;\nconst updates = Array.isArray(origem.updates) ? origem.updates : [];\nconst seen = new Set();\nconst buttonEvents = new Set(['confirmar','relatar','chamados_abertos','clima','menu','cancelar']);\nconst filtradas = updates.filter(update => {\n  const chatId = update.message?.chat?.id ?? update.callback_query?.message?.chat?.id ?? update.callback_query?.from?.id;\n  const input = String(update.message?.text ?? update.callback_query?.data ?? '').trim();\n  const key = String(chatId ?? '') + ':' + input;\n  if (input === '/start' || buttonEvents.has(input)) {\n    if (seen.has(key)) return false;\n    seen.add(key);\n  }\n  return true;\n});\nreturn filtradas.map(update => ({ json: update }));"
+      },
+      "id": "c35f6c86-fc93-4093-b81d-8263a0c021a3",
+      "name": "Processar atualizações confirmadas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1664,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const update = $json;\nconst callback = update.callback_query;\nconst message = update.message || (callback && callback.message) || {};\nconst chatId = message.chat && message.chat.id;\nif (!chatId) return [];\nconst input = (callback && callback.data) || String(message.text || '').trim();\nconst store = $getWorkflowStaticData('global');\nstore.conversas = store.conversas || {};\nconst atual = store.conversas[String(chatId)] || { etapa: 'menu', chat_id: chatId };\nlet resposta = '';\nlet teclado = null;\nlet processar = false;\nconst menu = [[{text:'📍 Relatar problema',callback_data:'relatar'}],[{text:'📂 Chamados abertos',callback_data:'chamados_abertos'},{text:'🌦️ Previsão do tempo',callback_data:'clima'}]];\nconst voltar = [[{text:'↩️ Voltar ao menu',callback_data:'menu'}]];\nasync function consultar(url, qs, timeout = 12000) {\n  try {\n    return await this.helpers.httpRequest({ method:'GET', url, qs, json:true, timeout, headers:{'User-Agent':'Monitor-Civico-Local/1.0'} });\n  } catch (error) { return null; }\n}\nfunction climaDescricao(codigo) {\n  const mapa={0:'céu limpo',1:'predominantemente limpo',2:'parcialmente nublado',3:'nublado',45:'neblina',48:'neblina',51:'garoa leve',53:'garoa moderada',55:'garoa forte',61:'chuva leve',63:'chuva moderada',65:'chuva forte',80:'pancadas leves',81:'pancadas moderadas',82:'pancadas fortes',95:'trovoadas'};\n  return mapa[codigo] || 'condição não informada';\n}\nfunction chaveRelato() {\n  return [chatId, atual.categoria, atual.endereco, atual.descricao].map(v=>String(v||'').trim().toLowerCase()).join('|');\n}\nif (input === '/start' || input === 'menu') {\n  atual.etapa='menu'; resposta='👋 Olá! Sou o Monitor Cívico Local.\\n\\nComo posso ajudar você hoje?'; teclado=menu;\n} else if (input === 'relatar') {\n  atual.etapa='categoria'; resposta='Qual problema você deseja relatar?'; teclado=[[{text:'🕳️ Buraco',callback_data:'cat:buraco_na_rua'},{text:'💡 Iluminação',callback_data:'cat:iluminacao'}],[{text:'🗑️ Lixo',callback_data:'cat:lixo'},{text:'🌳 Árvore',callback_data:'cat:arvore'}],[{text:'🚧 Sinalização',callback_data:'cat:sinalizacao'},{text:'🚌 Transporte',callback_data:'cat:transporte'}],[{text:'Outro',callback_data:'cat:outro'}]];\n} else if (input.startsWith('cat:') && atual.etapa === 'categoria') {\n  atual.categoria=input.slice(4); atual.etapa='endereco'; resposta='📍 Informe o endereço ou um ponto de referência.\\n\\nExemplo: Rua Maria, próximo à escola, Vila Nova Galvão';\n} else if (atual.etapa === 'endereco') {\n  atual.endereco=input; atual.etapa='descricao'; resposta='📝 Agora descreva o problema com suas palavras.';\n} else if (atual.etapa === 'descricao') {\n  atual.descricao=input; atual.etapa='confirmacao'; resposta='Confira seu relato:\\n\\n📌 Categoria: '+String(atual.categoria||'outro').replaceAll('_',' ')+'\\n📍 Local: '+atual.endereco+'\\n📝 Descrição: '+atual.descricao+'\\n\\nDeseja confirmar?'; teclado=[[{text:'✅ Confirmar',callback_data:'confirmar'},{text:'✏️ Corrigir',callback_data:'relatar'}],[{text:'❌ Cancelar',callback_data:'cancelar'}]];\n} else if (input === 'confirmar' && atual.etapa === 'processando') {\n  return [];\n} else if (input === 'confirmar' && atual.etapa === 'confirmacao') {\n  store.confirmacoes = store.confirmacoes || {};\n  const key = chaveRelato();\n  const agora = Date.now();\n  const anterior = Number(store.confirmacoes[key] || 0);\n  if (anterior && agora - anterior < 10 * 60 * 1000) return [];\n  store.confirmacoes[key] = agora;\n  atual.relatorio_key=key; atual.etapa='processando'; processar=true; resposta='⏳ Recebi seu relato. Vou classificar, localizar no mapa e gerar seu protocolo.';\n} else if (input === 'cancelar') {\n  delete store.conversas[String(chatId)]; resposta='Tudo bem, o relato foi cancelado. Quando precisar, é só tocar em /start.';\n} else if (input === 'chamados_abertos') {\n  const origemRelatos=store.relatos; const listaRelatos=Array.isArray(origemRelatos)?origemRelatos:(origemRelatos&&typeof origemRelatos==='object'?Object.values(origemRelatos):[]); const chamados=listaRelatos.filter(r=>String(r.status||'aberto').toLowerCase()==='aberto').slice(-10).reverse();\n  if (!chamados.length) {\n    resposta='📂 Ainda não há chamados abertos registrados.\\n\\nVocê pode registrar um problema pelo botão “Relatar problema”.';\n  } else {\n    const linhas=chamados.map(r=>'🆔 '+(r.protocolo||'sem protocolo')+'\\n📌 '+String(r.categoria||'outro').replaceAll('_',' ')+'\\n📍 '+(r.endereco||'endereço não informado')+'\\n🚦 Urgência: '+(r.urgencia||'media')+'\\n');\n    resposta='📂 Chamados abertos no Monitor Cívico Local\\n\\n'+linhas.join('\\n')+'\\nTotal exibido: '+chamados.length+'\\n\\nOs chamados ficam registrados para acompanhamento.';\n  }\n  atual.etapa='menu'; teclado=voltar;\n} else if (input === 'clima') {\n  const clima=await consultar('https://api.open-meteo.com/v1/forecast',{latitude:-23.454,longitude:-46.572,current:'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m',timezone:'America/Sao_Paulo'},10000);\n  const c=clima&&clima.current; atual.etapa='menu';\n  resposta=c?'🌦️ Clima agora em Jaçanã/Tremembé:\\n\\n🌡️ Temperatura: '+c.temperature_2m+' °C\\n🤗 Sensação: '+c.apparent_temperature+' °C\\n💧 Umidade: '+c.relative_humidity_2m+'%\\n🌧️ Chuva: '+c.precipitation+' mm\\n💨 Vento: '+c.wind_speed_10m+' km/h\\n☁️ Condição: '+climaDescricao(c.weather_code)+'\\n\\nFonte: Open-Meteo.':'🌦️ Não consegui consultar o clima agora. Tente novamente em instantes.'; teclado=voltar;\n} else {\n  resposta='Não entendi. Use /start para abrir o menu novamente.'; teclado=menu;\n}\nstore.conversas[String(chatId)]=atual;\nreturn [{json:{chat_id:chatId,resposta,teclado,processar,categoria:atual.categoria,endereco:atual.endereco,descricao:atual.descricao,etapa:atual.etapa,relatorio_key:atual.relatorio_key,recebido_em:new Date().toISOString()}}];"
+      },
+      "id": "98af3ea6-5b69-4b92-bfec-f42205a1bc3f",
+      "name": "Controlar conversa e estado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2192,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.processar }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8fee6065-04f2-4e91-95dd-d1b0d93e51f8",
+      "name": "É um relato confirmado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.telegram.org/bot' + $env.TELEGRAM_BOT_TOKEN + '/sendMessage' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {chat_id:$json.chat_id,text:$json.resposta,reply_markup:$json.teclado ? {inline_keyboard:$json.teclado} : undefined} }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "6735c763-c0c6-401e-b9df-cadd8dd8987c",
+      "name": "Responder interação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        768,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {model:'llama3.2:3b',stream:false,format:'json',options:{temperature:0.1},prompt:'Classifique este relato cívico. Responda SOMENTE JSON válido com as chaves categoria, urgencia, sentimento, resumo e acao_sugerida. urgencia deve ser obrigatoriamente uma destas opções: baixa, media, alta ou crise. Use crise somente quando houver risco imediato à vida, violência, incêndio, desastre ou emergência grave. Use media quando não houver informação suficiente. Não invente dados. Relato: categoria=' + $json.categoria + '; endereço=' + $json.endereco + '; descrição=' + $json.descricao} }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "42d58ae0-d3c9-4ea1-ac76-ec00b7ef596c",
+      "name": "Classificar relato com Ollama",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        416
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://nominatim.openstreetmap.org/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "jsonv2"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            },
+            {
+              "name": "q",
+              "value": "={{ $('Controlar conversa e estado').first().json.endereco + ', São Paulo, SP' }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Monitor-Civico-Local/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "634b2a58-2f1b-4128-97d4-c8054444af03",
+      "name": "Localizar relato no mapa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        368
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.open-meteo.com/v1/forecast?latitude=' + ((Array.isArray($('Localizar relato no mapa').first().json) && $('Localizar relato no mapa').first().json[0]?.lat) || '-23.46') + '&longitude=' + ((Array.isArray($('Localizar relato no mapa').first().json) && $('Localizar relato no mapa').first().json[0]?.lon) || '-46.59') + '&current=temperature_2m,precipitation,weather_code&timezone=America%2FSao_Paulo' }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "21f7fe40-694c-4bc8-ab3c-a81834683402",
+      "name": "Consultar clima do local",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1264,
+        432
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + ((Array.isArray($('Localizar relato no mapa').first().json) && $('Localizar relato no mapa').first().json[0]?.lat) || '-23.46') + '&longitude=' + ((Array.isArray($('Localizar relato no mapa').first().json) && $('Localizar relato no mapa').first().json[0]?.lon) || '-46.59') + '&current=pm2_5,pm10,nitrogen_dioxide,ozone,european_aqi&timezone=America%2FSao_Paulo' }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "92f0c4cc-6d48-49d3-bc40-4ebdf6e8d972",
+      "name": "Consultar qualidade do ar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        352
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const conversa=$('Controlar conversa e estado').first().json;\nconst iaRaw=$('Classificar relato com Ollama').first().json;\nlet ia={}; try { ia=JSON.parse(String(iaRaw.response||iaRaw.body?.response||'{}')); } catch {}\nconst geo=$('Localizar relato no mapa').first().json; const local=Array.isArray(geo)?geo[0]:null;\nconst clima=$('Consultar clima do local').first().json||{}; const ar=$('Consultar qualidade do ar').first().json||{};\nconst urgencias=['baixa','media','alta','crise']; const urgencia=urgencias.includes(String(ia.urgencia).toLowerCase())?String(ia.urgencia).toLowerCase():'media';\nconst chave=String(conversa.relatorio_key||[conversa.chat_id,conversa.categoria,conversa.endereco,conversa.descricao].map(v=>String(v||'').trim().toLowerCase()).join('|'));\nconst store=$getWorkflowStaticData('global'); store.relatos=store.relatos||{}; store.relatos_processados=store.relatos_processados||{};\nconst agora=Date.now(); const anterior=Number(store.relatos_processados[chave]||0);\nif (anterior && agora-anterior < 10*60*1000) return [];\nstore.relatos_processados[chave]=agora;\nconst protocolo='MC-'+agora.toString().slice(-8);\nconst mapaUrl=local?`https://www.openstreetmap.org/?mlat=${local.lat}&mlon=${local.lon}#map=18/${local.lat}/${local.lon}`:`https://www.openstreetmap.org/search?query=${encodeURIComponent(conversa.endereco)}`;\nconst temperatura=clima.current?.temperature_2m==null?'indisponível':`${clima.current.temperature_2m} °C`; const chuva=clima.current?.precipitation==null?'indisponível':`${clima.current.precipitation} mm`; const aqi=ar.current?.european_aqi==null?'indisponível':String(ar.current.european_aqi);\nconst registro={status:'aberto',chat_id:conversa.chat_id,protocolo,categoria:conversa.categoria,endereco:conversa.endereco,descricao:conversa.descricao,latitude:local?.lat||null,longitude:local?.lon||null,urgencia,resumo:ia.resumo||conversa.descricao,acao_sugerida:ia.acao_sugerida||'Acionar a prefeitura ou a subprefeitura',mapa_url:mapaUrl,temperatura,chuva_atual:chuva,indice_qualidade_ar:aqi,recebido_em:new Date().toISOString()};\nstore.relatos[chave]=registro;\nif (store.conversas && conversa.chat_id) store.conversas[String(conversa.chat_id)]={etapa:'menu',chat_id:conversa.chat_id};\nconst mensagem=`✅ *Relato registrado com sucesso!*\\n\\n🆔 *Protocolo:* ${protocolo}\\n📌 *Categoria:* ${String(conversa.categoria||'outro').replaceAll('_',' ')}\\n🚦 *Urgência:* ${urgencia}\\n📍 *Endereço:* ${conversa.endereco}\\n📝 *Resumo:* ${ia.resumo||conversa.descricao}\\n💡 *Próximo passo:* ${ia.acao_sugerida||'Acionar a prefeitura ou a subprefeitura'}\\n\\n🌦️ *Informações do local*\\n🌡️ Temperatura: ${temperatura}\\n🌧️ Chuva atual: ${chuva}\\n🌫️ Qualidade do ar (AQI): ${aqi}\\n\\n🗺️ [Abrir endereço no mapa](${mapaUrl})\\n\\nObrigado por ajudar a cuidar do bairro! Envie /start para voltar ao menu.`;\nreturn [{json:{chat_id:conversa.chat_id,mensagem,...registro}}];"
+      },
+      "id": "e1209eae-a428-43cd-bdb2-a413372b1d96",
+      "name": "Gerar protocolo enriquecido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        304
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9b715cbe-326c-4acd-be1f-c0aeaad77527",
+      "name": "Gerar protocolo e confirmação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.telegram.org/bot' + $env.TELEGRAM_BOT_TOKEN + '/sendMessage' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {chat_id:$json.chat_id,text:$json.mensagem,parse_mode:'Markdown',disable_web_page_preview:true} }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "0ff70be7-02ac-445a-8e6b-dc98fe192ee6",
+      "name": "Enviar protocolo ao morador",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2096,
+        432
+      ]
+    }
+  ],
+  "connections": {
+    "Receber mensagem ou botão": {
+      "main": [
+        [
+          {
+            "node": "Preparar Telegram para polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Telegram para polling": {
+      "main": [
+        [
+          {
+            "node": "Consultar novas mensagens Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar atualizações recebidas": {
+      "main": [
+        [
+          {
+            "node": "Processar atualizações confirmadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar leitura no Telegram": {
+      "main": [
+        [
+          {
+            "node": "Processar atualizações confirmadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar atualizações confirmadas": {
+      "main": [
+        [
+          {
+            "node": "Controlar conversa e estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Controlar conversa e estado": {
+      "main": [
+        [
+          {
+            "node": "É um relato confirmado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É um relato confirmado?": {
+      "main": [
+        [
+          {
+            "node": "Classificar relato com Ollama",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Responder interação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder interação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar relato com Ollama": {
+      "main": [
+        [
+          {
+            "node": "Localizar relato no mapa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Localizar relato no mapa": {
+      "main": [
+        [
+          {
+            "node": "Consultar clima do local",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar clima do local": {
+      "main": [
+        [
+          {
+            "node": "Consultar qualidade do ar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar qualidade do ar": {
+      "main": [
+        [
+          {
+            "node": "Gerar protocolo enriquecido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar protocolo enriquecido": {
+      "main": [
+        [
+          {
+            "node": "Enviar protocolo ao morador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar protocolo e confirmação": {
+      "main": [
+        [
+          {
+            "node": "Enviar protocolo ao morador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar novas mensagens Telegram": {
+      "main": [
+        [
+          {
+            "node": "Guardar atualizações recebidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "569eb1f7-165f-4bca-9024-07b6ff1d8525",
+  "meta": {},
+  "tags": []
+}
