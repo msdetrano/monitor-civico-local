@@ -168,6 +168,28 @@ No Telegram:
 
 Para testar urgência alta/crise, use um relato realista, por exemplo: “árvore caída bloqueando a rua e atingindo a fiação”. A classificação é feita pelo Ollama e possui fallback para `media` quando não há informação suficiente.
 
+## Evidências da demonstração
+
+As imagens abaixo registram uma execução real do fluxo conversacional:
+
+### Menu e chamados abertos
+
+![Menu do bot e lista de chamados abertos](docs/evidencias/01-menu-e-chamados-abertos.png)
+
+### Preenchimento e confirmação do relato
+
+![Preenchimento e confirmação do relato](docs/evidencias/02-preenchimento-e-confirmacao.png)
+
+### Protocolo com classificação e dados enriquecidos
+
+![Protocolo, urgência, mapa, clima e qualidade do ar](docs/evidencias/03-protocolo-enriquecido.png)
+
+### Consulta de clima
+
+![Consulta de clima pelo Telegram](docs/evidencias/04-consulta-clima.png)
+
+As capturas são evidências de demonstração e não substituem os testes descritos em [`docs/TESTES_E_VALIDACAO.md`](docs/TESTES_E_VALIDACAO.md).
+
 ## Armazenamento
 
 No workflow ativo, os chamados são mantidos em `staticData` do n8n, persistido no volume Docker `monitor_civico_n8n_data`. O registro lógico possui protocolo, chat, categoria, urgência, endereço, descrição, resumo, coordenadas, clima, qualidade do ar e status `aberto`.

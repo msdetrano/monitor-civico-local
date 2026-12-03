@@ -115,6 +115,34 @@ O resultado da IA deve ser revisado em cenários reais. O sistema não deve ser 
 
 O Monitor Cívico Local demonstra uma aplicação prática de n8n como camada de orquestração. A solução conecta interação humana, IA local, APIs públicas, persistência, monitoramento e comunicação em um único processo. O principal resultado é reduzir a distância entre o cidadão e a informação, mantendo clareza sobre a origem dos dados e sobre as limitações do sistema.
 
+## 12 Apêndice A — evidências da demonstração
+
+As figuras a seguir documentam a execução do protótipo no Telegram.
+
+### Figura 1 — Menu principal e consulta de chamados
+
+![Figura 1 — Menu principal e consulta de chamados](evidencias/01-menu-e-chamados-abertos.png)
+
+Fonte: elaboração dos autores (2026).
+
+### Figura 2 — Registro e confirmação do problema
+
+![Figura 2 — Registro e confirmação do problema](evidencias/02-preenchimento-e-confirmacao.png)
+
+Fonte: elaboração dos autores (2026).
+
+### Figura 3 — Protocolo com dados complementares
+
+![Figura 3 — Protocolo com dados complementares](evidencias/03-protocolo-enriquecido.png)
+
+Fonte: elaboração dos autores (2026).
+
+### Figura 4 — Consulta de clima
+
+![Figura 4 — Consulta de clima](evidencias/04-consulta-clima.png)
+
+Fonte: elaboração dos autores (2026).
+
 ## Referências
 
 N8N. **Documentação da plataforma n8n**. Documentação oficial. Acesso em: 2 dez. 2026.
