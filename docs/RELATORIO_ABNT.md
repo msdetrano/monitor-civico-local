@@ -2,14 +2,14 @@
 
 > **Relatório acadêmico estruturado conforme a ABNT NBR 14724:2024. Confira as exigências específicas da Faculdade UniECAF antes da entrega final.**
 
-**FACULDADE UNIECAF**  
+**FACULDADE UNIECAF**
 **GRADUAÇÃO EM INTELIGÊNCIA ARTIFICIAL E AUTOMAÇÃO DIGITAL**
 
 **MARCOS DETRANO RODRIGUES JUNIOR**
 
 ## MONITOR CÍVICO LOCAL: ASSISTENTE CONVERSACIONAL PARA PARTICIPAÇÃO CIDADÃ
 
-**[CIDADE]**  
+**[CIDADE]**
 **2026**
 
 ---
