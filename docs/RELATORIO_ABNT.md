@@ -1,6 +1,6 @@
 # Monitor Cívico Local: automação cidadã com n8n, APIs públicas e IA local
 
-> **Modelo de relatório acadêmico estruturado conforme a organização recomendada para trabalhos acadêmicos. Substitua os campos entre colchetes antes da entrega.**
+> **Modelo de relatório acadêmico estruturado conforme a ABNT NBR 14724:2024. Substitua os campos entre colchetes e confirme as exigências específicas da sua universidade antes da entrega.**
 
 **[NOME DA INSTITUIÇÃO]**  
 **[CURSO / DISCIPLINA]**
@@ -19,6 +19,12 @@
 Este trabalho apresenta o Monitor Cívico Local, uma solução de automação cidadã desenvolvida com a plataforma n8n, o Telegram, o modelo de linguagem local Ollama/Llama e APIs públicas. O sistema permite que moradores registrem problemas urbanos por meio de uma conversa guiada, informando categoria, endereço e descrição. O fluxo classifica a urgência, gera resumo e próximo passo, geocodifica o endereço e consulta informações complementares de clima e qualidade do ar. Ao final, o cidadão recebe um protocolo e pode consultar chamados abertos. A proposta demonstra como low-code, dados públicos e inteligência artificial local podem ser combinados em uma aplicação com rastreabilidade, tolerância a falhas e foco em utilidade social.
 
 **Palavras-chave:** participação cidadã; n8n; Telegram; APIs públicas; inteligência artificial local; automação low-code.
+
+## Abstract
+
+This paper presents Monitor Cívico Local, a civic automation prototype that combines n8n, Telegram, a local Ollama/Llama model and public APIs. The system guides residents through the registration of neighborhood problems, classifies urgency, geocodes the reported address, retrieves weather and air-quality information, generates a tracking protocol and allows users to consult open requests. The project demonstrates how low-code orchestration, local artificial intelligence and public data can support accessible and traceable civic participation.
+
+**Keywords:** civic participation; n8n; Telegram; public APIs; local artificial intelligence; low-code automation.
 
 ## 1 Introdução
 
@@ -47,6 +53,7 @@ Desenvolver um protótipo de monitoramento cívico que receba relatos pelo Teleg
 - gerar protocolo rastreável;
 - listar chamados abertos;
 - tratar falhas externas sem descartar o chamado;
+- documentar a solução para reprodução e avaliação acadêmica.
 
 ## 4 Justificativa
 
@@ -143,18 +150,36 @@ Fonte: elaboração dos autores (2026).
 
 Fonte: elaboração dos autores (2026).
 
+## Referências normativas
+
+ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **ABNT NBR 14724:2024: informação e documentação — trabalhos acadêmicos — apresentação**. Rio de Janeiro: ABNT, 2024.
+
+ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **ABNT NBR 10520:2023: informação e documentação — citações em documentos — apresentação**. Rio de Janeiro: ABNT, 2023.
+
+ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **ABNT NBR 6023:2025: informação e documentação — referências — elaboração**. Rio de Janeiro: ABNT, 2025.
+
 ## Referências
 
-N8N. **Documentação da plataforma n8n**. Documentação oficial. Acesso em: 2 dez. 2026.
+N8N. **Documentação da plataforma n8n**. Documentação oficial. Disponível em: https://docs.n8n.io/. Acesso em: 9 dez. 2026.
 
-OLLAMA. **Ollama: executar modelos de linguagem localmente**. Documentação oficial. Acesso em: 2 dez. 2026.
+OLLAMA. **Ollama: executar modelos de linguagem localmente**. Documentação oficial. Disponível em: https://ollama.com/. Acesso em: 9 dez. 2026.
 
-TELEGRAM. **Telegram Bot API**. Documentação oficial. Acesso em: 2 dez. 2026.
+TELEGRAM. **Telegram Bot API**. Documentação oficial. Disponível em: https://core.telegram.org/bots/api. Acesso em: 9 dez. 2026.
 
-OPEN-METEO. **Weather and Air Quality APIs**. Documentação oficial. Acesso em: 2 dez. 2026.
+OPEN-METEO. **Weather and Air Quality APIs**. Documentação oficial. Disponível em: https://open-meteo.com/. Acesso em: 9 dez. 2026.
 
-OPENSTREETMAP. **Nominatim Search API**. Documentação oficial. Acesso em: 2 dez. 2026.
+OPENSTREETMAP. **Nominatim Search API**. Documentação oficial. Disponível em: https://nominatim.org/release-docs/latest/api/Search/. Acesso em: 9 dez. 2026.
 
 ## Orientações de formatação ABNT para entrega
 
-Ao converter este relatório para Word ou PDF, aplicar o padrão solicitado pela instituição. Como referência prática: fonte Arial ou Times New Roman tamanho 12; texto justificado; espaçamento 1,5; recuo de primeira linha de 1,25 cm; margens superior e esquerda de 3 cm, inferior e direita de 2 cm; páginas numeradas; títulos hierarquizados; referências em seção própria. Inserir capa, folha de rosto e sumário conforme o manual da instituição.
+Este arquivo é o conteúdo-base; o Markdown não substitui a diagramação final exigida pela universidade. Ao converter para Word ou PDF, aplicar a NBR 14724:2024 e o manual institucional: fonte legível tamanho 12 no corpo do texto; alinhamento justificado; espaçamento 1,5; recuo de primeira linha; margens superior e esquerda de 3 cm e inferior e direita de 2 cm; páginas numeradas; títulos hierarquizados; referências em seção própria; legendas e fontes nas figuras. Citações, quando incluídas, devem seguir a NBR 10520:2023 e as referências devem seguir a NBR 6023:2025.
+
+### Checklist antes da entrega
+
+- [ ] substituir instituição, curso, disciplina, autores, cidade e ano;
+- [ ] conferir se a universidade exige capa, folha de rosto, folha de aprovação, resumo em língua estrangeira e sumário;
+- [ ] gerar o sumário automático no Word ou LibreOffice;
+- [ ] inserir as figuras no documento final com numeração, legenda e fonte;
+- [ ] revisar citações e referências conforme o manual da instituição;
+- [ ] exportar para PDF e conferir paginação, margens e quebras de página;
+- [ ] anexar o link do repositório e, se solicitado, o arquivo JSON do workflow.

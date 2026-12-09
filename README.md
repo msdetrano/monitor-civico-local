@@ -1,5 +1,9 @@
 # Monitor Cívico Local
 
+> Projeto acadêmico de automação cidadã com n8n, Telegram, Ollama e APIs públicas.
+
+**Status:** protótipo funcional validado para demonstração acadêmica.
+
 O **Monitor Cívico Local** é uma solução acadêmica de participação cidadã que usa **n8n**, **Telegram**, **Ollama/Llama** e APIs públicas para transformar problemas cotidianos do bairro em chamados organizados, enriquecidos e fáceis de acompanhar.
 
 O projeto possui um fluxo principal:
@@ -230,6 +234,8 @@ As APIs externas são tratadas com tolerância a falhas. Se mapa, clima ou quali
 - [`docs/METRICAS.md`](docs/METRICAS.md): indicadores e critérios de sucesso;
 - [`docs/TESTES_E_VALIDACAO.md`](docs/TESTES_E_VALIDACAO.md): validações realizadas;
 - [`docs/ROTEIRO_PITCH.md`](docs/ROTEIRO_PITCH.md): roteiro objetivo para apresentação.
+
+Para uma entrega universitária, use o relatório ABNT como base, substitua os campos institucionais e finalize a formatação no Word ou LibreOffice conforme o manual da sua universidade.
 
 ## Licença acadêmica
 

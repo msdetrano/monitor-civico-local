@@ -1,57 +1,71 @@
-# Roteiro objetivo para vídeo pitch
+# Roteiro de vídeo pitch — Monitor Cívico Local
 
-## Duração sugerida: 2 minutos e 30 segundos
+**Duração prevista:** aproximadamente 3 minutos e 40 segundos.
+**Formato:** leitura acompanhada de demonstração na tela.
+**Objetivo:** apresentar o problema, demonstrar o fluxo e destacar a integração entre n8n, APIs e IA local.
 
-### 0:00–0:15 — Gancho
+## 0:00–0:25 — Abertura
 
-“Um buraco, uma lâmpada apagada ou uma árvore caída parecem problemas simples, mas muitas vezes não existe um canal organizado para registrar, localizar e acompanhar essas ocorrências. O Monitor Cívico Local transforma uma mensagem de Telegram em um chamado estruturado.”
+“Olá. Este é o Monitor Cívico Local, um projeto de participação cidadã desenvolvido com n8n, Telegram, Ollama e APIs públicas.
 
-**Tela:** nome do projeto e a frase “Do relato do morador ao protocolo cidadão”.
+O objetivo é transformar uma mensagem simples de um morador, como ‘há um problema de iluminação na minha rua’, em um chamado organizado, localizado, classificado e acompanhado por protocolo.”
 
-### 0:15–0:35 — Problema e proposta
+**Mostrar:** nome do projeto e a tela inicial do bot.
 
-“O cidadão precisa de uma interface simples. A prefeitura e a comunidade precisam de informação organizada. Nossa proposta usa n8n para orquestrar APIs públicas e Ollama para interpretar o relato localmente, mantendo transparência quando alguma fonte não possui dados.”
+## 0:25–0:55 — Problema
 
-**Tela:** Telegram → n8n → APIs → protocolo.
+“No dia a dia, moradores identificam buracos, lixo acumulado, falta de sinalização, problemas de iluminação e árvores em situação de risco. Muitas vezes, essas informações ficam apenas em conversas informais e não são registradas com endereço, prioridade ou contexto.
 
-### 0:35–1:20 — Demonstração ao vivo
+O projeto propõe uma interface acessível pelo Telegram, sem exigir que o cidadão instale um aplicativo novo ou conheça sistemas de atendimento complexos.”
 
-1. Abrir o bot e enviar `/start`.
-2. Clicar em `Relatar problema`.
-3. Escolher `Árvore` ou `Iluminação`.
-4. Informar: `Rua Hélio, 39 - Vila Nova Galvão`.
-5. Descrever: `Árvore próxima à fiação, com risco de queda`.
-6. Mostrar a tela de confirmação.
-7. Clicar em `Confirmar`.
+**Mostrar:** menu do Telegram com as opções `Relatar problema`, `Chamados abertos` e `Previsão do tempo`.
 
-Narrar: “O n8n envia o texto ao Ollama, que classifica a urgência, cria um resumo e sugere o próximo passo. Em seguida, o endereço passa pelo Nominatim. Com as coordenadas, consultamos clima e qualidade do ar no Open-Meteo. Se uma API auxiliar falhar, o relato continua válido e a mensagem informa a limitação.”
+## 0:55–1:30 — Registro guiado
 
-### 1:20–1:45 — Resultado
+“Ao iniciar com `/start`, o morador escolhe a opção `Relatar problema`. Em seguida, seleciona uma categoria, informa o endereço ou ponto de referência e descreve a situação com suas próprias palavras.
 
-Mostrar no Telegram protocolo, categoria, urgência, endereço, resumo, próximo passo, informações ambientais e link do mapa.
+Antes de processar o chamado, o bot apresenta um resumo para confirmação. O usuário pode confirmar, corrigir ou cancelar. Essa etapa reduz erros e deixa claro quais informações serão registradas.”
 
-“O resultado não é apenas uma mensagem: é um registro rastreável, com protocolo e contexto para acompanhamento.”
+**Mostrar:** seleção de categoria, endereço, descrição e tela de confirmação.
 
-### 1:45–2:00 — Chamados abertos
+## 1:30–2:15 — Automação e inteligência artificial
 
-Enviar `/start` e clicar em `Chamados abertos`.
+“Depois da confirmação, o n8n coordena todo o processo. O relato é enviado ao Ollama, executado localmente, para classificar a categoria, estimar a urgência entre baixa, média, alta ou crise, gerar um resumo e sugerir o próximo passo.
 
-“O morador também consegue consultar os chamados registrados, sem sair do Telegram.”
+O endereço informado é consultado no Nominatim, usando dados do OpenStreetMap. Quando a localização é encontrada, o sistema gera um link para o mapa. Depois, o workflow consulta o Open-Meteo para obter temperatura, chuva, sensação térmica, vento e qualidade do ar.
 
-### 2:00–2:20 — n8n e monitoramento
+Esses dados complementam o relato, mas não substituem a informação fornecida pelo morador. Se uma API externa falhar, o chamado continua sendo registrado e o sistema informa a limitação em vez de inventar um resultado.”
 
-Mostrar no canvas: long polling, controle de estado, Ollama, mapa, clima, qualidade do ar, protocolo e Telegram.
+**Mostrar:** workflow no n8n, nó do Ollama, mapa e nós de clima.
 
-“O n8n oferece visibilidade de cada etapa, tempo de execução e falhas. Isso permite demonstrar automação low-code com observabilidade.”
+## 2:15–2:50 — Resultado
 
-### 2:20–2:30 — Diferencial e encerramento
+“Ao final, o cidadão recebe um protocolo no formato `MC-XXXXXXXX`, a categoria, a urgência, o endereço, o resumo, o próximo passo, as informações ambientais e o link do mapa.
 
-“O diferencial é combinar participação cidadã, dados públicos, APIs externas, IA local e monitoramento em uma solução acessível. O Monitor Cívico Local não inventa informações: quando não encontra dados, informa a ausência e preserva a rastreabilidade.”
+O resultado deixa de ser apenas uma mensagem solta: passa a ser um registro rastreável, que pode ser consultado posteriormente no próprio Telegram.”
 
-## Plano B para a apresentação
+**Mostrar:** protocolo final com mapa, clima e qualidade do ar.
 
-Se uma API externa estiver indisponível, mostrar a mensagem de fallback, abrir `Chamados abertos` para provar a persistência e usar o painel demonstrativo em `dashboard/index.html`.
+## 2:50–3:15 — Consulta e monitoramento
 
-## Mensagem final para os professores
+“A opção `Chamados abertos` lista os registros recentes, permitindo visualizar protocolos, categorias, endereços e urgências. A opção `Previsão do tempo` consulta o clima atual da região.
 
-“Este projeto demonstra que low-code não significa baixa complexidade: o n8n coordena estado, APIs, IA local, persistência, tratamento de falhas e comunicação com o cidadão em um fluxo auditável.”
+No n8n, as execuções ficam disponíveis para acompanhamento. Assim, é possível observar o caminho da mensagem, o retorno das APIs, o processamento da IA e o envio da resposta.”
+
+**Mostrar:** chamados abertos, previsão do tempo e canvas do n8n.
+
+## 3:15–3:40 — Encerramento
+
+“O diferencial do Monitor Cívico Local é integrar participação cidadã, automação low-code, APIs públicas, inteligência artificial local e rastreabilidade em uma única solução.
+
+O projeto demonstra que o n8n pode ser usado não apenas para automatizar tarefas, mas para construir um serviço social acessível, observável e responsável.
+
+Em resumo: o morador relata, o sistema organiza, as APIs enriquecem, a IA auxilia e o cidadão recebe uma resposta clara com protocolo. Obrigado.”
+
+## Plano B se algo falhar
+
+Se uma API externa estiver indisponível, mostrar um protocolo já registrado, abrir `Chamados abertos` e explicar que o sistema possui tratamento de falhas. Evite iniciar uma nova consulta durante a apresentação sem confirmar que o n8n e o Ollama estão funcionando.
+
+## Frase final opcional
+
+“Low-code não significa baixa complexidade: neste projeto, o n8n coordena estado, APIs, IA local, persistência, tratamento de falhas e comunicação com o cidadão.”
