@@ -1,16 +1,16 @@
 # Monitor Cívico Local: automação cidadã com n8n, APIs públicas e IA local
 
-> **Modelo de relatório acadêmico estruturado conforme a ABNT NBR 14724:2024. Substitua os campos entre colchetes e confirme as exigências específicas da sua universidade antes da entrega.**
+> **Relatório acadêmico estruturado conforme a ABNT NBR 14724:2024. Confira as exigências específicas da Faculdade UniECAF antes da entrega final.**
 
-**[NOME DA INSTITUIÇÃO]**  
-**[CURSO / DISCIPLINA]**
+**FACULDADE UNIECAF**  
+**GRADUAÇÃO EM INTELIGÊNCIA ARTIFICIAL E AUTOMAÇÃO DIGITAL**
 
-**[NOME DOS AUTORES]**
+**MARCOS DETRANO RODRIGUES JUNIOR**
 
 ## MONITOR CÍVICO LOCAL: ASSISTENTE CONVERSACIONAL PARA PARTICIPAÇÃO CIDADÃ
 
 **[CIDADE]**  
-**[ANO]**
+**2026**
 
 ---
 
