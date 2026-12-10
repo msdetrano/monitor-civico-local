@@ -1,7 +1,5 @@
 # Monitor Cívico Local: automação cidadã com n8n, APIs públicas e IA local
 
-> **Relatório acadêmico estruturado conforme a ABNT NBR 14724:2024. Confira as exigências específicas da Faculdade UniECAF antes da entrega final.**
-
 **FACULDADE UNIECAF**
 **GRADUAÇÃO EM INTELIGÊNCIA ARTIFICIAL E AUTOMAÇÃO DIGITAL**
 

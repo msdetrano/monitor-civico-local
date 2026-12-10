@@ -343,8 +343,6 @@ def build_story():
             p("TELEGRAM. Telegram Bot API. Documentação oficial. Disponível em: https://core.telegram.org/bots/api. Acesso em: 9 dez. 2026.", "SmallAcademic"),
             p("OPEN-METEO. Weather and Air Quality APIs. Documentação oficial. Disponível em: https://open-meteo.com/. Acesso em: 9 dez. 2026.", "SmallAcademic"),
             p("OPENSTREETMAP. Nominatim Search API. Documentação oficial. Disponível em: https://nominatim.org/release-docs/latest/api/Search/. Acesso em: 9 dez. 2026.", "SmallAcademic"),
-            heading("NOTA SOBRE A ENTREGA"),
-            p("Este PDF foi gerado como versão final de conteúdo e evidências. Antes da entrega, confirme no manual da Faculdade UniECAF se são exigidos elementos adicionais, como folha de aprovação, dedicatória, agradecimentos ou ficha catalográfica. O sumário, a paginação e as figuras já foram organizados para a versão PDF.", "BodyNoIndent"),
         ]
     )
     return story
