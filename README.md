@@ -229,11 +229,18 @@ As APIs externas são tratadas com tolerância a falhas. Se mapa, clima ou quali
 ## Documentação acadêmica
 
 - [`docs/RELATORIO_ABNT.md`](docs/RELATORIO_ABNT.md): relatório estruturado para adaptação ao padrão ABNT;
+- [`output/pdf/Relatorio_Final_ABNT_Monitor_Civico_Local.pdf`](output/pdf/Relatorio_Final_ABNT_Monitor_Civico_Local.pdf): versão final diagramada para entrega universitária, com capa, sumário, referências e evidências fotográficas;
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md): componentes e fluxos;
 - [`docs/INTEGRACAO_APIS.md`](docs/INTEGRACAO_APIS.md): contratos e tratamento de falhas;
 - [`docs/METRICAS.md`](docs/METRICAS.md): indicadores e critérios de sucesso;
 - [`docs/TESTES_E_VALIDACAO.md`](docs/TESTES_E_VALIDACAO.md): validações realizadas;
 - [`docs/ROTEIRO_PITCH.md`](docs/ROTEIRO_PITCH.md): roteiro objetivo para apresentação.
+
+### Materiais de apresentação
+
+- [`docs/arte_abertura_monitor_civico_local.png`](docs/arte_abertura_monitor_civico_local.png): arte de abertura em formato widescreen;
+- [`docs/evidencias/`](docs/evidencias/): capturas reais da demonstração no Telegram;
+- vídeo demonstrativo: acompanhar separadamente na entrega como `video_Marcos_Detrano.webm`.
 
 Para uma entrega universitária, use o relatório ABNT como base, substitua os campos institucionais e finalize a formatação no Word ou LibreOffice conforme o manual da sua universidade.
 
